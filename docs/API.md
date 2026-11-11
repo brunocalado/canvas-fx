@@ -20,6 +20,8 @@ These options are available for **all** effects (unless stated otherwise).
 - `audio` (String): Path to an audio file to play in sync with the effect. Not played by ScreenBorder; Countdown plays it on every tick instead.
 - `volume` (Number): Audio volume (0.0 to 1.0). Default: `0.8`. `0` is treated as unset and also plays at `0.8`. Countdown's ticks always play at `0.8`.
 
+Sequence does not use the top-level `audio` and `volume`: its sounds are set per step, and there `volume: 0` mutes a step.
+
 ### 1. Rain
 Spawns emojis or text raining from the screen.
 
@@ -550,6 +552,49 @@ CanvasFX.SciFiLevelUp({
     accent: "#ff5500",
     accent2: "#ffaa00"
 });
+```
+
+### 23. Sequence
+Plays a timed series of full-screen images and plain frames, each step with its own optional sound and fades. Cuts are hard: every image and sound is loaded before the first step shows, so no step ever waits on a download.
+
+**Syntax:** `CanvasFX.Sequence(steps, options)`
+
+**Arguments:**
+- `steps` (Array): The steps, played in order. **Required**. Each step is an object:
+  - `duration` (Number): Milliseconds the step stays on screen. **Required**; a step without a duration above `0` is dropped.
+  - `image` (String): Path to an image. Omit it for a plain frame of the background color.
+  - `audio` (String): Path to a sound played when the step starts. Default: none.
+  - `volume` (Number): That sound's volume (0.0 to 1.0). Default: `0.8`. `0` mutes it.
+  - `fadeIn` (Number): Milliseconds fading in at the start of the step. Default: `0` (hard cut).
+  - `fadeOut` (Number): Milliseconds fading out at the end of the step. Default: `0` (hard cut).
+
+**Options:**
+- `background` (String): Color of plain frames and of the bars around an image that doesn't fill the screen. Default: `"black"`.
+- `fit` (String): `"contain"` shows the whole image; `"cover"` fills the screen and crops it. Default: `"contain"`.
+
+Fades sit inside the step's duration, so the whole Sequence lasts exactly the sum of the durations. When `fadeIn` plus `fadeOut` is longer than the step, both are shortened in proportion. The first step's fade-in and the last step's fade-out fade from and to the scene; every other fade runs between the image and the background color.
+
+Each client loads everything first and then runs the steps on its own clock, so clients may start a little apart, but every step keeps its time on every screen. A new Sequence replaces one already running, and `CanvasFX.Clear()` stops it along with its sounds. When a Sequence ends on its own, sounds still playing are allowed to finish. A client that hasn't clicked anywhere in Foundry yet can't play audio, so it shows the Sequence without sound. An image that fails to load plays as a plain frame of the same length.
+
+Sequence takes no top-level `audio` or `volume`; set them per step.
+
+```javascript
+// Simple
+CanvasFX.Sequence([
+    { image: "path/to/first.webp", duration: 2000 },
+    { image: "path/to/second.webp", duration: 2000 }
+]);
+```
+
+```javascript
+// Complete: hard cuts, black frames between images, a sound on each image
+CanvasFX.Sequence([
+    { image: "ui/backgrounds/setup.webp",       duration: 700, audio: "sounds/combat/epic-turn-1hit.ogg" },
+    { duration: 600 },
+    { image: "ui/backgrounds/setup-scifi.webp", duration: 500, audio: "sounds/combat/epic-turn-2hit.ogg" },
+    { duration: 250 },
+    { image: "ui/backgrounds/setup.webp",       duration: 400, audio: "sounds/combat/epic-start-3hit.ogg", volume: 0.6 }
+], { fit: "cover", background: "black" });
 ```
 
 ### Recipes

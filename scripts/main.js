@@ -11,6 +11,7 @@ import { CanvasFXDemoApp } from "./apps/demo.js";
 import { CanvasFXBuilderApp } from "./apps/builder.js";
 import { DEMO_MACROS } from "./demo-macros.js";
 import { SciFiLevelUpEffect } from "./effects/scifi-levelup.js";
+import { SequenceEffect, normalizeSequence } from "./effects/sequence.js";
 
 const SOCKET_EVENT = `module.${MODULE_ID}`;
 
@@ -26,7 +27,8 @@ const LAYERS = {
     curtainLayer: "canvas-fx-curtain",
     countdownLayer: "canvas-fx-countdown",
     slideshowLayer: "canvas-fx-slideshow",
-    levelupLayer: "canvas-fx-levelup"
+    levelupLayer: "canvas-fx-levelup",
+    sequenceLayer: "canvas-fx-sequence"
 };
 
 // Each filter kind is its own <body> child, painted by this z-index. Inside one shared fixed
@@ -67,6 +69,9 @@ class CanvasFXManager {
 
         // Active Sci-Fi Level Up instance (owns its own RAF loop and WebGL context)
         this.levelUpEffect = null;
+
+        // Active Sequence instance (owns its own RAF loop and per-step sounds)
+        this.sequenceEffect = null;
     }
 
     #schedule(key, fn, ms) {
@@ -154,6 +159,12 @@ class CanvasFXManager {
 
     SciFiLevelUp(options = {}) { this.emit("scifi_levelup", options); }
 
+    Sequence(steps, options = {}) {
+        const sequence = normalizeSequence(steps, options);
+        if (!sequence) return ui.notifications.warn("CanvasFX: Sequence needs at least one step with a duration above 0.");
+        this.emit("sequence", { ...sequence, users: options.users });
+    }
+
     async Slideshow(path, options = {}) {
         // Resolve images on the initiator client (usually GM)
         // Browsed in the User Data source, where world and module files live;
@@ -211,9 +222,9 @@ class CanvasFXManager {
 
         this.initialize();
         
-        // Handle audio playback (excluding border effect, countdown)
-        // Countdown handles its own audio per tick
-        if (data.audio && action !== "border" && action !== "countdown") {
+        // Handle audio playback (excluding border effect, countdown, sequence)
+        // Countdown handles its own audio per tick, and Sequence per step
+        if (data.audio && action !== "border" && action !== "countdown" && action !== "sequence") {
             this.playSound(data.audio, { volume: data.volume });
         }
 
@@ -241,6 +252,7 @@ class CanvasFXManager {
                 case "countdown": this.handleCountdown(data); break;
                 case "slideshow": this.handleSlideshow(data); break;
                 case "scifi_levelup": this.handleSciFiLevelUp(data); break;
+                case "sequence": this.handleSequence(data); break;
                 case "clear": this.handleClear(); break;
             }
         } catch (e) {
@@ -304,6 +316,8 @@ class CanvasFXManager {
             this.levelUpEffect.dispose();
             this.levelUpEffect = null;
         }
+        this.sequenceEffect?.dispose();
+        this.sequenceEffect = null;
 
         // Empty and hide every layer. The particle layer is emptied but never hidden,
         // since nothing shows it again.
@@ -438,6 +452,27 @@ class CanvasFXManager {
                 this.levelupLayer.style.display = "none";
                 this.levelupLayer.innerHTML = "";
             }
+        }
+    }
+
+    // --- SEQUENCE ---
+    async handleSequence(data) {
+        // A new Sequence replaces a running one the moment it arrives, even while it is still
+        // preloading, so Clear() never has two runs to cancel.
+        this.sequenceEffect?.dispose();
+        this.sequenceEffect = null;
+        const sequence = normalizeSequence(data.steps, data);
+        if (!sequence) return;
+        const effect = new SequenceEffect(this.sequenceLayer, sequence);
+        this.sequenceEffect = effect;
+        try {
+            await effect.play();
+        } catch (err) {
+            console.error("CanvasFX | Sequence failed:", err);
+            effect.dispose();
+        } finally {
+            // A newer run or Clear() may already own the layer by the time we finish
+            if (this.sequenceEffect === effect) this.sequenceEffect = null;
         }
     }
 

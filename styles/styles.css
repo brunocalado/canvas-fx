@@ -50,6 +50,19 @@
     pointer-events: none; z-index: 290000; display: none;
 }
 
+/* --- SEQUENCE --- */
+/* Topmost of all the layers, above Flash (300000): a plain frame has to read as truly black,
+   so nothing else draws over a running Sequence. No transition: the loop sets opacity itself,
+   and a transition would smear every hard cut. */
+#canvas-fx-sequence {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 310000; display: none;
+}
+#canvas-fx-sequence img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; pointer-events: none;
+}
+
 /* Filter kinds: one element each, z-index set per kind */
 .cfx-filter {
     position: fixed; inset: 0;
