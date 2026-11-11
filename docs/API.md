@@ -561,7 +561,7 @@ Plays a timed series of full-screen images and plain frames, each step with its 
 
 **Arguments:**
 - `steps` (Array): The steps, played in order. **Required**. Each step is an object:
-  - `duration` (Number): Milliseconds the step stays on screen. **Required**; a step without a duration above `0` is dropped.
+  - `duration` (Number): Milliseconds the step stays on screen. **Required**; a step without a duration above `0` is dropped. If no step is left, nothing plays and a warning is shown.
   - `image` (String): Path to an image. Omit it for a plain frame of the background color.
   - `audio` (String): Path to a sound played when the step starts. Default: none.
   - `volume` (Number): That sound's volume (0.0 to 1.0). Default: `0.8`. `0` mutes it.
@@ -569,7 +569,7 @@ Plays a timed series of full-screen images and plain frames, each step with its 
   - `fadeOut` (Number): Milliseconds fading out at the end of the step. Default: `0` (hard cut).
 
 **Options:**
-- `background` (String): Color of plain frames and of the bars around an image that doesn't fill the screen. Default: `"black"`.
+- `background` (String): Color of plain frames and of the bars around an image that doesn't fill the screen, any CSS color. An invalid one uses the default. Default: `"black"`.
 - `fit` (String): `"contain"` shows the whole image; `"cover"` fills the screen and crops it. Default: `"contain"`.
 
 Fades sit inside the step's duration, so the whole Sequence lasts exactly the sum of the durations. When `fadeIn` plus `fadeOut` is longer than the step, both are shortened in proportion. The first step's fade-in and the last step's fade-out fade from and to the scene; every other fade runs between the image and the background color.

@@ -12,6 +12,7 @@ Canvas FX plays screen effects in Foundry VTT v14 from a macro: emoji rain, a sc
 - Apply full-screen filters: Blur, Night Vision, Black & White, Sepia, Vignette, a color tint, Film Grain and Frost. Several can be on at once.
 - Show giant text that can pulse or shake, a pulsing colored border for low health, or a countdown.
 - Spin the whole view, or make it pulse like a heartbeat.
+- Play a timed series of full-screen images and plain color frames, each with its own sound, with hard cuts or fades.
 - Show a 3D holographic "Level Up" HUD (Three.js) whose text erupts into particles once it has fully formed. It has a solid black backdrop by default and can also be transparent.
 - Play a sound together with any of these.
 
