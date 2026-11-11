@@ -6,6 +6,8 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
+import { SEQUENCE_EXAMPLE_STEPS } from "./constants.js";
+
 const DEMO_ICON = "icons/svg/explosion.svg";
 
 /**
@@ -136,6 +138,12 @@ export const DEMO_MACROS = [
         name: "Old Film",
         img: DEMO_ICON,
         run: () => CanvasFX.FilmGrain({ duration: 8 })
+    },
+    {
+        name: "Sequence",
+        img: DEMO_ICON,
+        // Image, black, image, black, image: hard cuts, a sound on each picture
+        run: () => CanvasFX.Sequence(SEQUENCE_EXAMPLE_STEPS)
     },
     {
         name: "Sepia",

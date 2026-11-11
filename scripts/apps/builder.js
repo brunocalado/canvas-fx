@@ -6,7 +6,7 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-import { MODULE_ID, TEMPLATES } from "../constants.js";
+import { MODULE_ID, TEMPLATES, SEQUENCE_EXAMPLE_STEPS } from "../constants.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -114,6 +114,11 @@ const EFFECTS = {
         { name: "duration", type: "number", label: "Duration (ms)", default: 500 },
         { name: "direction", type: "select", label: "Direction", options: ["both", "horizontal", "vertical"], default: "both" }
     ],
+    "Sequence": [
+        { name: "content", type: "json", label: "Steps (JSON)", default: JSON.stringify(SEQUENCE_EXAMPLE_STEPS, null, 2) },
+        { name: "background", type: "color", label: "Background", default: "#000000" },
+        { name: "fit", type: "select", label: "Fit", options: ["contain", "cover"], default: "contain" }
+    ],
     "Sepia": [
         { name: "intensity", type: "number", label: "Intensity", default: 1 },
         { name: "duration", type: "number", label: "Duration (sec)", default: 0 }
@@ -145,7 +150,7 @@ const EFFECTS = {
 };
 
 // Effects whose first parameter is the free-form "content" field rather than an options-only call.
-const CONTENT_FIRST_EFFECTS = ["Rain", "RainImage", "Text", "ScreenCover", "Slideshow"];
+const CONTENT_FIRST_EFFECTS = ["Rain", "RainImage", "Text", "ScreenCover", "Slideshow", "Sequence"];
 
 // One-line explanation per effect, shown in the Builder's help tooltip.
 const EFFECT_DESCRIPTIONS = {
@@ -167,6 +172,7 @@ const EFFECT_DESCRIPTIONS = {
     ScreenBorder: "Toggles a pulsing colored border around the screen (e.g. a low health alert).",
     ScreenCover: "Displays a full-screen image or video.",
     ScreenShake: "Shakes the screen to simulate an impact.",
+    Sequence: "A timed series of full-screen images and plain frames, each with its own sound.",
     Sepia: "Tints the screen in old-photo sepia.",
     Slideshow: "Displays a sequence of images from a folder with crossfade transitions.",
     Spin: "Rotates the entire game view.",
@@ -231,11 +237,13 @@ export class CanvasFXBuilderApp extends HandlebarsApplicationMixin(ApplicationV2
      * `<file-picker>` fields are collected alongside the plain inputs. The text
      * box each one renders internally is excluded, so a single field can never
      * be read twice.
+     *
+     * Returns null (after warning) when a `json` field does not parse.
      */
     getParams(effectName) {
         const scope = `.cfx-effect-group[data-effect="${effectName}"]`;
         const fields = this.element.querySelectorAll(
-            `${scope} input:not(file-picker input), ${scope} select, ${scope} file-picker`
+            `${scope} input:not(file-picker input), ${scope} select, ${scope} textarea, ${scope} file-picker`
         );
         const params = {};
         let mainContent = null;
@@ -246,6 +254,13 @@ export class CanvasFXBuilderApp extends HandlebarsApplicationMixin(ApplicationV2
             const name = field.name || field.getAttribute("name");
             let value = field.type === "checkbox" ? field.checked : field.value;
             if (field.type === "number" || field.dataset.type === "number") value = parseFloat(value);
+            else if (field.dataset.type === "json") {
+                try { value = JSON.parse(value); }
+                catch {
+                    ui.notifications.warn("CanvasFX: Steps are not valid JSON.");
+                    return null;
+                }
+            }
 
             if (name === "content") mainContent = value;
             else params[name] = value;
@@ -260,7 +275,9 @@ export class CanvasFXBuilderApp extends HandlebarsApplicationMixin(ApplicationV2
 
     playEffect() {
         const effect = this.selectedEffect;
-        const { mainContent, params } = this.getParams(effect);
+        const read = this.getParams(effect);
+        if (!read) return;
+        const { mainContent, params } = read;
 
         if (CONTENT_FIRST_EFFECTS.includes(effect)) this.manager[effect](mainContent, params);
         else if (this.manager[effect]) this.manager[effect](params);
@@ -268,11 +285,13 @@ export class CanvasFXBuilderApp extends HandlebarsApplicationMixin(ApplicationV2
 
     async createMacro() {
         const effect = this.selectedEffect;
-        const { mainContent, params } = this.getParams(effect);
+        const read = this.getParams(effect);
+        if (!read) return;
+        const { mainContent, params } = read;
 
         let command = `// Canvas FX - ${effect}\n`;
         const paramsStr = JSON.stringify(params, null, 2);
-        if (CONTENT_FIRST_EFFECTS.includes(effect)) command += `CanvasFX.${effect}(${JSON.stringify(mainContent)}, ${paramsStr});`;
+        if (CONTENT_FIRST_EFFECTS.includes(effect)) command += `CanvasFX.${effect}(${JSON.stringify(mainContent, null, 2)}, ${paramsStr});`;
         else command += `CanvasFX.${effect}(${paramsStr});`;
 
         const folderName = "CanvasFX Builder";

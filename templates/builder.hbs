@@ -24,6 +24,8 @@
                     </select>
                 {{else if (eq this.type "checkbox")}}
                     <input type="checkbox" name="{{this.name}}" data-type="{{this.type}}" {{#if this.default}}checked{{/if}} />
+                {{else if (eq this.type "json")}}
+                    <textarea name="{{this.name}}" data-type="json" rows="10" spellcheck="false">{{this.default}}</textarea>
                 {{else}}
                     <input type="{{this.type}}" name="{{this.name}}" value="{{this.default}}" data-type="{{this.type}}"/>
                 {{/if}}

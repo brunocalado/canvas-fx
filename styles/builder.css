@@ -75,7 +75,7 @@
 
         & label { flex: 1; font-weight: bold; font-size: 13px; color: var(--cfx-builder-text-muted); }
 
-        & input, & select {
+        & input, & select, & textarea {
             flex: 1.5;
             min-width: 0;
             background: var(--cfx-builder-surface);
@@ -85,10 +85,12 @@
             border-radius: 4px;
         }
 
-        & input:focus, & select:focus {
+        & input:focus, & select:focus, & textarea:focus {
             outline: none;
             border-color: var(--cfx-builder-accent);
         }
+
+        & textarea { font-family: monospace; resize: vertical; }
 
         & select option { background: var(--cfx-builder-surface); color: var(--cfx-builder-text); }
 
