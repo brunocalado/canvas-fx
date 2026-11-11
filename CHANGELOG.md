@@ -1,4 +1,4 @@
-# Unreleased
+# 1.1.2
 
 - [Added] Sequence in the Builder (steps edited as JSON) and the Demo.
 - [Added] `CanvasFX.Sequence()`: a timed series of full-screen images and plain frames, each with its own sound and optional fades, preloaded on every client before it starts so cuts are hard and every step keeps its time.
