@@ -1,3 +1,7 @@
+# Unreleased
+
+- [Fixed] Frost no longer flashes a full-screen frosted box for a frame or two before the frost edge appears.
+
 # 1.1.1
 
 - [Added] ScreenCover videos play their own sound, at the new videoVolume option (default 0.8, 0 mutes), scaled by the Interface volume.

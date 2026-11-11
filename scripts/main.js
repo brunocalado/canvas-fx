@@ -932,9 +932,22 @@ class CanvasFXManager {
                 img.data[i * 4 + 3] = Math.min(Math.max((front - edge) / 0.1, 0), 1) * 255;
             }
             ctx.putImageData(img, 0, 0);
-            el.style.maskImage = `url(${mask.toDataURL()})`;
+            const url = mask.toDataURL();
+            el.style.maskImage = `url(${url})`;
+            return url;
         };
-        paint(0);
+        // A data-URL mask decodes asynchronously, and until it does the browser draws the layer
+        // unmasked: a full-screen frosted box. Stay invisible until the first mask has decoded.
+        let stopped = false;
+        el.style.opacity = "0";
+        const first = new Image();
+        first.src = paint(0);
+        first.decode().then(() => {
+            // Stopped means thawed, cleared or replaced meanwhile; the thaw owns opacity then
+            if (stopped) return;
+            el.style.transition = "opacity 0.3s ease-out";
+            el.style.opacity = "1";
+        });
 
         let raf = null;
         const start = performance.now();
@@ -948,7 +961,10 @@ class CanvasFXManager {
             if (t < 1) raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
-        return () => cancelAnimationFrame(raf);
+        return () => {
+            stopped = true;
+            cancelAnimationFrame(raf);
+        };
     }
 
     /** Fades the frost out over a second instead of removing it at once. */
