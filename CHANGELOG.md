@@ -4,6 +4,7 @@
 - [Added] ScreenBorder `edge` option: `"glow"` is a soft glow fading in from the screen edge with no solid line, `"hard"` keeps the previous solid border. A pulsing glow now animates only its opacity instead of repainting a blur on every frame.
 - [Changed] The Builder's Reset also clears the effects on screen.
 - [Changed] ScreenBorder defaults to `edge: "glow"`, so existing calls lose the solid line; pass `edge: "hard"` for the old look. `thickness` is the glow's reach in that mode.
+- [Fixed] Builder: a number field left blank uses the effect's default. Before, a Text with a blank duration never left the screen of whoever played it.
 
 # 1.1.2
 

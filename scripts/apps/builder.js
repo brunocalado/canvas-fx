@@ -256,7 +256,11 @@ export class CanvasFXBuilderApp extends HandlebarsApplicationMixin(ApplicationV2
             // `type`, so it never matches the input-type checks below.
             const name = field.name || field.getAttribute("name");
             let value = field.type === "checkbox" ? field.checked : field.value;
-            if (field.type === "number" || field.dataset.type === "number") value = parseFloat(value);
+            if (field.type === "number" || field.dataset.type === "number") {
+                value = parseFloat(value);
+                // A blank field means "use the default". NaN would stay NaN here but reach the other clients as null.
+                if (Number.isNaN(value)) continue;
+            }
             else if (field.dataset.type === "json") {
                 try { value = JSON.parse(value); }
                 catch {
