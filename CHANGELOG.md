@@ -1,21 +1,18 @@
-# Unreleased
+# 1.2.0
 
+- [Breaking][Changed] ScreenBorder defaults to `edge: "glow"`, so existing calls lose the solid line; pass `edge: "hard"` for the old look. `thickness` is the glow's reach in that mode.
 - [Added] ScreenBorder `pulse` option, also in the Builder and the Demo: `false` shows a steady border instead of a pulsing one, and `glowOpacity` sets how strong its glow is.
 - [Added] ScreenBorder `edge` option: `"glow"` is a soft glow fading in from the screen edge with no solid line, `"hard"` keeps the previous solid border. A pulsing glow now animates only its opacity instead of repainting a blur on every frame.
 - [Added] Builder: an Audio Volume field on Flash, Glass Shatter, Sci-Fi Level Up and ScreenCover.
 - [Added] "Flash (Thunder)" in the Demo.
+- [Added] Sequence in the Builder (steps edited as JSON) and the Demo.
+- [Added] `CanvasFX.Sequence()`: a timed series of full-screen images and plain frames, each with its own sound and optional fades, preloaded on every client before it starts so cuts are hard and every step keeps its time.
 - [Changed] The Builder's Reset also clears the effects on screen.
-- [Changed] ScreenBorder defaults to `edge: "glow"`, so existing calls lose the solid line; pass `edge: "hard"` for the old look. `thickness` is the glow's reach in that mode.
 - [Changed] `volume: 0` mutes an effect's sound, Flash `interval: 0` leaves no gap between flashes, and Slideshow `fade: 0` cuts straight to the next image. Before, 0 gave the default.
 - [Fixed] Builder: a number field left blank uses the effect's default. Before, a Text with a blank duration never left the screen of whoever played it.
 - [Fixed] `Clear()` also stops the sounds of effects, including those of a Sequence that has already ended.
 - [Fixed] A client that hasn't been clicked yet skips an effect's sound. Before, all the sounds it had missed played at once on the first click.
 - [Fixed] Slideshow waits for an image to load before showing it, and every image stays for `interval` seconds counted from when it appears. Before, the last one stayed twice as long.
-
-# 1.1.2
-
-- [Added] Sequence in the Builder (steps edited as JSON) and the Demo.
-- [Added] `CanvasFX.Sequence()`: a timed series of full-screen images and plain frames, each with its own sound and optional fades, preloaded on every client before it starts so cuts are hard and every step keeps its time.
 - [Fixed] Frost no longer flashes a full-screen frosted box for a frame or two before the frost edge appears.
 
 # 1.1.1
