@@ -314,9 +314,11 @@ export class CanvasFXBuilderApp extends HandlebarsApplicationMixin(ApplicationV2
     }
 
     /**
-     * Restores the currently selected effect's fields to their default values.
+     * Restores the currently selected effect's fields to their default values, and clears what is
+     * still on screen so a leftover from the old values doesn't sit under the defaults.
      */
     resetEffect() {
+        this.clearEffects();
         const effect = this.selectedEffect;
         const group = this.element.querySelector(`.cfx-effect-group[data-effect="${effect}"]`);
 
