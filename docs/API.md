@@ -123,7 +123,7 @@ CanvasFX.GlassShatter({
 ```
 
 ### 5. ScreenBorder
-Toggles a pulsing colored border used for alerts (e.g., Low Health).
+Toggles a colored border, pulsing or steady, used for alerts (e.g., Low Health).
 
 **Syntax:** `CanvasFX.ScreenBorder(options)`
 
@@ -131,6 +131,8 @@ Toggles a pulsing colored border used for alerts (e.g., Low Health).
 - `active` (Boolean): Explicitly turn on (`true`) or off (`false`). If omitted, it toggles the current state.
 - `color` (String): Border color, any CSS color. A translucent one makes the border fainter; an invalid one uses the default. Default: `"red"`.
 - `thickness` (Number): Border width in pixels. Default: `20`.
+- `pulse` (Boolean): `false` shows a steady border instead of a pulsing one. Default: `true`.
+- `glowOpacity` (Number): Opacity of the steady border's inner glow (0.0 to 1.0). Only used with `pulse: false`. Default: `0.5`.
 
 ```javascript
 // Simple (Toggle)
@@ -139,7 +141,7 @@ CanvasFX.ScreenBorder();
 
 ```javascript
 // Complete
-CanvasFX.ScreenBorder({ active: true, color: "#00ff00", thickness: 50 });
+CanvasFX.ScreenBorder({ active: true, color: "#00ff00", thickness: 50, pulse: false, glowOpacity: 0.5 });
 ```
 
 ### 6. Flash

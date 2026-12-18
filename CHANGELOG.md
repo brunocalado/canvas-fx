@@ -1,3 +1,7 @@
+# Unreleased
+
+- [Added] ScreenBorder `pulse` option, also in the Builder and the Demo: `false` shows a steady border instead of a pulsing one, and `glowOpacity` sets how strong its glow is.
+
 # 1.1.2
 
 - [Added] Sequence in the Builder (steps edited as JSON) and the Demo.

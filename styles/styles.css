@@ -288,6 +288,12 @@
 
 /* --- ANIMATIONS --- */
 #canvas-fx-border.active { display: block; animation: cfx-pulse-border 2s infinite; }
+/* The colour lives only in the keyframes, so without the animation it has to be set here: same look as 0%. */
+#canvas-fx-border.active.steady {
+    animation: none;
+    border-color: rgba(var(--cfx-border-rgb), calc(0.8 * var(--cfx-border-alpha, 1)));
+    box-shadow: inset 0 0 20px rgba(var(--cfx-border-rgb), calc(var(--cfx-border-glow, 0.5) * var(--cfx-border-alpha, 1)));
+}
 @keyframes cfx-pulse-border {
     0% { box-shadow: inset 0 0 20px rgba(var(--cfx-border-rgb), calc(0.5 * var(--cfx-border-alpha, 1))); border-color: rgba(var(--cfx-border-rgb), calc(0.8 * var(--cfx-border-alpha, 1))); }
     50% { box-shadow: inset 0 0 50px rgba(var(--cfx-border-rgb), calc(0.8 * var(--cfx-border-alpha, 1))); border-color: rgba(var(--cfx-border-rgb), calc(1 * var(--cfx-border-alpha, 1))); }

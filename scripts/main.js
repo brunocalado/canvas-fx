@@ -328,10 +328,11 @@ class CanvasFXManager {
             if (key !== "layer") el.style.display = "none";
         }
         if (this.borderLayer) {
-            this.borderLayer.classList.remove("active");
+            this.borderLayer.classList.remove("active", "steady");
             this.borderLayer.style.borderWidth = "";
             this.borderLayer.style.removeProperty("--cfx-border-rgb");
             this.borderLayer.style.removeProperty("--cfx-border-alpha");
+            this.borderLayer.style.removeProperty("--cfx-border-glow");
         }
         if (this.coverLayer) this.coverLayer.style.opacity = 0;
         if (this.flashLayer) this.flashLayer.style.transition = "";
@@ -741,17 +742,20 @@ class CanvasFXManager {
         
         if (shouldBeActive) { 
             this.borderLayer.classList.add("active"); 
+            this.borderLayer.classList.toggle("steady", !(options.pulse ?? true));
+            this.borderLayer.style.setProperty('--cfx-border-glow', options.glowOpacity ?? 0.5);
             this.borderLayer.style.display = "block";
             this.borderLayer.style.borderWidth = `${thickness}px`; 
             const { rgb, alpha } = this.colorToRGB(options.color || "red") ?? this.colorToRGB("red");
             this.borderLayer.style.setProperty('--cfx-border-rgb', rgb); 
             this.borderLayer.style.setProperty('--cfx-border-alpha', alpha); 
         } else { 
-            this.borderLayer.classList.remove("active"); 
+            this.borderLayer.classList.remove("active", "steady"); 
             this.borderLayer.style.display = "none"; 
             this.borderLayer.style.borderWidth = ""; 
             this.borderLayer.style.removeProperty('--cfx-border-rgb'); 
             this.borderLayer.style.removeProperty('--cfx-border-alpha'); 
+            this.borderLayer.style.removeProperty('--cfx-border-glow');
         }
     }
 
