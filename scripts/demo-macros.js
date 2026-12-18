@@ -44,6 +44,12 @@ export const DEMO_MACROS = [
         })
     },
     {
+        name: "Flash (Thunder)",
+        img: DEMO_ICON,
+        // Two flashes with no gap between them, and a quiet drum from core's own sounds
+        run: () => CanvasFX.Flash({ duration: 300, iterations: 2, interval: 0, audio: "sounds/drums.wav", volume: 0.4 })
+    },
+    {
         name: "Glass Shatter",
         img: DEMO_ICON,
         // Simulates the screen shattering like glass, accompanied by a heavy shake.

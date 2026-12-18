@@ -2,6 +2,8 @@
 
 - [Added] ScreenBorder `pulse` option, also in the Builder and the Demo: `false` shows a steady border instead of a pulsing one, and `glowOpacity` sets how strong its glow is.
 - [Added] ScreenBorder `edge` option: `"glow"` is a soft glow fading in from the screen edge with no solid line, `"hard"` keeps the previous solid border. A pulsing glow now animates only its opacity instead of repainting a blur on every frame.
+- [Added] Builder: an Audio Volume field on Flash, Glass Shatter, Sci-Fi Level Up and ScreenCover.
+- [Added] "Flash (Thunder)" in the Demo.
 - [Changed] The Builder's Reset also clears the effects on screen.
 - [Changed] ScreenBorder defaults to `edge: "glow"`, so existing calls lose the solid line; pass `edge: "hard"` for the old look. `thickness` is the glow's reach in that mode.
 - [Changed] `volume: 0` mutes an effect's sound, Flash `interval: 0` leaves no gap between flashes, and Slideshow `fade: 0` cuts straight to the next image. Before, 0 gave the default.

@@ -17,10 +17,10 @@ The module exposes a global object `CanvasFX`. Use these commands inside any **S
 These options are available for **all** effects (unless stated otherwise).
 
 - `users` (Array of Strings): List of user names who should see the effect. If omitted or empty, everyone sees it. Example: `users: ["Gamemaster", "Player1"]`.
-- `audio` (String): Path to an audio file to play in sync with the effect. Not played by ScreenBorder; Countdown plays it on every tick instead.
-- `volume` (Number): Audio volume (0.0 to 1.0). Default: `0.8`. `0` is treated as unset and also plays at `0.8`. Countdown's ticks always play at `0.8`.
+- `audio` (String): Path to an audio file to play in sync with the effect. Not played by ScreenBorder; Countdown plays it on every tick instead. A client that hasn't clicked anywhere in Foundry yet can't play audio, so it skips the sound.
+- `volume` (Number): Audio volume (0.0 to 1.0). Default: `0.8`. `0` mutes it. Countdown's ticks always play at `0.8`.
 
-Sequence does not use the top-level `audio` and `volume`: its sounds are set per step, and there `volume: 0` mutes a step.
+Sequence does not use the top-level `audio` and `volume`: its sounds are set per step.
 
 ### 1. Rain
 Spawns emojis or text raining from the screen.
@@ -129,7 +129,7 @@ Toggles a colored edge around the screen, used for alerts (e.g., Low Health). By
 
 **Options:**
 - `active` (Boolean): Explicitly turn on (`true`) or off (`false`). If omitted, it toggles the current state.
-- `color` (String): Any CSS color. A translucent one makes the whole effect fainter, glow included; an invalid one uses the default. Default: `"red"`.
+- `color` (String): Any sRGB CSS color (a name, hex, `rgb()`, `hsl()`). A translucent one makes the whole effect fainter, glow included; an invalid one, or one in another color space such as `oklch()`, uses the default. Default: `"red"`.
 - `edge` (String): `"glow"` is only a soft glow, with no line. `"hard"` is a solid border with an inner glow. Any other value uses `"glow"`. Default: `"glow"`.
 - `thickness` (Number): With `edge: "glow"`, how far the glow reaches in from the edge, in pixels; its widest layer is capped at 18% of the screen's smaller side. With `edge: "hard"`, the border width in pixels. Default: `20`.
 - `pulse` (Boolean): `true` pulses, `false` stays steady. A pulsing glow fades between 45% and 100% of its strength. Default: `true`.
@@ -159,9 +159,9 @@ A sudden bright flash of light (e.g., Lightning, Explosion).
 - `color` (String): Flash color. Default: `"white"`.
 - `duration` (Number): Fade out time in milliseconds. Default: `1000`.
 - `iterations` (Number): Number of times to flash. Default: `1`.
-- `interval` (Number): Time between flashes in milliseconds. Default: `100`.
+- `interval` (Number): Time between flashes in milliseconds. Default: `100`. `0` leaves no gap.
 
-For `duration`, `iterations` and `interval`, `0` is treated as unset and gives the default.
+For `duration` and `iterations`, `0` is treated as unset and gives the default.
 
 ```javascript
 // Simple
@@ -515,8 +515,8 @@ Displays a sequence of images from a folder with crossfade transitions. Stops au
   Only image files are shown (any format Foundry recognizes as an image); video files in the folder are skipped.
 
 **Options:**
-- `interval` (Number): Seconds to display each slide. Default: `3`.
-- `fade` (Number): Crossfade duration in milliseconds. Default: `1000`.
+- `interval` (Number): Seconds to display each slide, counted from when it appears. Default: `3`. An image that is still loading is shown as soon as it is ready.
+- `fade` (Number): Crossfade duration in milliseconds. Default: `1000`. `0` cuts straight to the next image.
 
 ```javascript
 // Simple
@@ -584,7 +584,7 @@ Plays a timed series of full-screen images and plain frames, each step with its 
 
 Fades sit inside the step's duration, so the whole Sequence lasts exactly the sum of the durations. When `fadeIn` plus `fadeOut` is longer than the step, both are shortened in proportion. The first step's fade-in and the last step's fade-out fade from and to the scene; every other fade runs between the image and the background color.
 
-Each client loads everything first and then runs the steps on its own clock, so clients may start a little apart, but every step keeps its time on every screen. A new Sequence replaces one already running, and `CanvasFX.Clear()` stops it along with its sounds. When a Sequence ends on its own, sounds still playing are allowed to finish. A client that hasn't clicked anywhere in Foundry yet can't play audio, so it shows the Sequence without sound. An image that fails to load plays as a plain frame of the same length.
+Each client loads everything first and then runs the steps on its own clock, so clients may start a little apart, but every step keeps its time on every screen. A new Sequence replaces one already running, and `CanvasFX.Clear()` stops it along with its sounds. When a Sequence ends on its own, sounds still playing are allowed to finish, unless `CanvasFX.Clear()` stops them. A client that hasn't clicked anywhere in Foundry yet can't play audio, so it shows the Sequence without sound. An image that fails to load plays as a plain frame of the same length.
 
 Sequence takes no top-level `audio` or `volume`; set them per step.
 
@@ -662,7 +662,7 @@ CanvasFX.Flash();
 ```
 
 ### Clear
-Immediately stops and removes all active effects, filters, and animations.
+Immediately stops and removes all active effects, filters, and animations, and stops the sounds they started.
 
 ```javascript
 CanvasFX.Clear();

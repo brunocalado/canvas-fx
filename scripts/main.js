@@ -49,7 +49,8 @@ class CanvasFXManager {
     #flashRun = 0;
     // Stop functions of animated filter kinds, called before their element is removed.
     #filterStops = new Map();
-    // Sounds started by effects and still loading or playing, so Clear() can stop them.
+    // Sounds started by effects and still loading or playing, so Clear() can stop them. Not
+    // game.audio.playing, which also holds playlists and other modules' sounds.
     #sounds = new Set();
 
     constructor() {
@@ -763,6 +764,7 @@ class CanvasFXManager {
 
     async handleFlash(data) {
         if (!this.flashLayer) return;
+        // || and not ?? for duration and iterations: a flash of 0 ms, or none at all, is no effect
         const duration = data.duration || 1000;
         const color = data.color || "white";
         const iterations = data.iterations || 1;

@@ -50,8 +50,9 @@ const EFFECTS = {
         { name: "color", type: "color", label: "Color", default: "#ffffff" },
         { name: "duration", type: "number", label: "Duration (ms)", default: 1000 },
         { name: "iterations", type: "number", label: "Iterations", default: 1 },
-        { name: "interval", type: "number", label: "Interval (ms)", default: 100 },
-        { name: "audio", type: "text", label: "Audio URL", picker: "audio", default: "" }
+        { name: "interval", type: "number", label: "Interval (ms, 0 = no gap)", default: 100 },
+        { name: "audio", type: "text", label: "Audio URL", picker: "audio", default: "" },
+        { name: "volume", type: "number", label: "Audio Volume (0 = mute)", default: 0.8 }
     ],
     "Frost": [
         { name: "grow", type: "number", label: "Grow Time (sec)", default: 4 },
@@ -60,7 +61,8 @@ const EFFECTS = {
     ],
     "GlassShatter": [
         { name: "count", type: "number", label: "Shards", default: 50 },
-        { name: "audio", type: "text", label: "Audio URL", picker: "audio", default: "" }
+        { name: "audio", type: "text", label: "Audio URL", picker: "audio", default: "" },
+        { name: "volume", type: "number", label: "Audio Volume (0 = mute)", default: 0.8 }
     ],
     "Letterbox": [
         { name: "active", type: "checkbox", label: "Active", default: true },
@@ -95,7 +97,8 @@ const EFFECTS = {
         { name: "background", type: "select", label: "Background", options: ["transparent", "solid"], default: "solid" },
         { name: "backgroundColor", type: "color", label: "Background Color", default: "#000000" },
         { name: "duration", type: "number", label: "Duration (sec, 0 = auto, min 7)", default: 0 },
-        { name: "audio", type: "text", label: "Audio URL (blank = silent)", picker: "audio", default: "" }
+        { name: "audio", type: "text", label: "Audio URL (blank = silent)", picker: "audio", default: "" },
+        { name: "volume", type: "number", label: "Audio Volume (0 = mute)", default: 0.8 }
     ],
     "ScreenBorder": [
         { name: "active", type: "checkbox", label: "Active", default: true },
@@ -108,6 +111,7 @@ const EFFECTS = {
     "ScreenCover": [
         { name: "content", type: "text", label: "Image/Video URL", picker: "imagevideo", default: "" },
         { name: "audio", type: "text", label: "Audio URL", picker: "audio", default: "" },
+        { name: "volume", type: "number", label: "Audio Volume (0 = mute)", default: 0.8 },
         { name: "videoVolume", type: "number", label: "Video Volume (0 = mute)", default: 0.8 },
         { name: "opacity", type: "number", label: "Opacity", default: 1.0 },
         { name: "duration", type: "number", label: "Duration (sec)", default: 5 }
@@ -129,7 +133,7 @@ const EFFECTS = {
     "Slideshow": [
         { name: "content", type: "text", label: "Folder Path", picker: "folder", default: "" },
         { name: "interval", type: "number", label: "Slide Time (sec)", default: 3 },
-        { name: "fade", type: "number", label: "Crossfade (ms)", default: 1000 }
+        { name: "fade", type: "number", label: "Crossfade (ms, 0 = cut)", default: 1000 }
     ],
     "Spin": [
         { name: "angle", type: "number", label: "Angle", default: 360 },
