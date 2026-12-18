@@ -185,6 +185,12 @@ export const DEMO_MACROS = [
         run: () => CanvasFX.ScreenBorder({ color: "#ff0000", pulse: false, glowOpacity: 0.8 })
     },
     {
+        name: "Visual Alert (Hard Border)",
+        img: DEMO_ICON,
+        // The original look: a solid pulsing border with an inner glow
+        run: () => CanvasFX.ScreenBorder({ color: "#ff0000", edge: "hard" })
+    },
+    {
         name: "Recipe: Chapter Title",
         img: DEMO_ICON,
         run: async () => {

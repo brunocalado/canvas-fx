@@ -328,11 +328,12 @@ class CanvasFXManager {
             if (key !== "layer") el.style.display = "none";
         }
         if (this.borderLayer) {
-            this.borderLayer.classList.remove("active", "steady");
+            this.borderLayer.classList.remove("active", "steady", "edge-glow", "edge-hard");
             this.borderLayer.style.borderWidth = "";
             this.borderLayer.style.removeProperty("--cfx-border-rgb");
             this.borderLayer.style.removeProperty("--cfx-border-alpha");
             this.borderLayer.style.removeProperty("--cfx-border-glow");
+            this.borderLayer.style.removeProperty("--cfx-border-t");
         }
         if (this.coverLayer) this.coverLayer.style.opacity = 0;
         if (this.flashLayer) this.flashLayer.style.transition = "";
@@ -743,19 +744,26 @@ class CanvasFXManager {
         if (shouldBeActive) { 
             this.borderLayer.classList.add("active"); 
             this.borderLayer.classList.toggle("steady", !(options.pulse ?? true));
+            // Anything but "hard" is the glow, so a typo in a macro still shows a border.
+            const hard = options.edge === "hard";
+            this.borderLayer.classList.toggle("edge-hard", hard);
+            this.borderLayer.classList.toggle("edge-glow", !hard);
             this.borderLayer.style.setProperty('--cfx-border-glow', options.glowOpacity ?? 0.5);
+            // In glow mode the CSS owns the border width (0) and thickness only sizes the glow.
+            this.borderLayer.style.setProperty('--cfx-border-t', `${thickness}px`);
             this.borderLayer.style.display = "block";
-            this.borderLayer.style.borderWidth = `${thickness}px`; 
+            this.borderLayer.style.borderWidth = hard ? `${thickness}px` : "";
             const { rgb, alpha } = this.colorToRGB(options.color || "red") ?? this.colorToRGB("red");
             this.borderLayer.style.setProperty('--cfx-border-rgb', rgb); 
             this.borderLayer.style.setProperty('--cfx-border-alpha', alpha); 
         } else { 
-            this.borderLayer.classList.remove("active", "steady"); 
+            this.borderLayer.classList.remove("active", "steady", "edge-glow", "edge-hard"); 
             this.borderLayer.style.display = "none"; 
             this.borderLayer.style.borderWidth = ""; 
             this.borderLayer.style.removeProperty('--cfx-border-rgb'); 
             this.borderLayer.style.removeProperty('--cfx-border-alpha'); 
             this.borderLayer.style.removeProperty('--cfx-border-glow');
+            this.borderLayer.style.removeProperty('--cfx-border-t');
         }
     }
 

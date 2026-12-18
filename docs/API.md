@@ -123,16 +123,17 @@ CanvasFX.GlassShatter({
 ```
 
 ### 5. ScreenBorder
-Toggles a colored border, pulsing or steady, used for alerts (e.g., Low Health).
+Toggles a colored glow around the screen edges (or a solid border), pulsing or steady, used for alerts (e.g., Low Health).
 
 **Syntax:** `CanvasFX.ScreenBorder(options)`
 
 **Options:**
 - `active` (Boolean): Explicitly turn on (`true`) or off (`false`). If omitted, it toggles the current state.
 - `color` (String): Border color, any CSS color. A translucent one makes the border fainter; an invalid one uses the default. Default: `"red"`.
-- `thickness` (Number): Border width in pixels. Default: `20`.
+- `edge` (String): `"glow"` is only a soft glow fading in from the screen edge, with no line. `"hard"` is a solid border with an inner glow. Default: `"glow"`.
+- `thickness` (Number): With `edge: "hard"`, the border width in pixels. With `edge: "glow"`, how far the glow reaches in from the edge (its widest layer is capped at 18% of the screen's smaller side). Default: `20`.
 - `pulse` (Boolean): `false` shows a steady border instead of a pulsing one. Default: `true`.
-- `glowOpacity` (Number): Opacity of the steady border's inner glow (0.0 to 1.0). Only used with `pulse: false`. Default: `0.5`.
+- `glowOpacity` (Number): Strength of the glow (0.0 to 1.0). With `edge: "glow"` it is the glow's opacity, or its peak when pulsing. With `edge: "hard"` it only applies with `pulse: false`. A translucent `color` scales it further. Default: `0.5`.
 
 ```javascript
 // Simple (Toggle)
@@ -141,7 +142,7 @@ CanvasFX.ScreenBorder();
 
 ```javascript
 // Complete
-CanvasFX.ScreenBorder({ active: true, color: "#00ff00", thickness: 50, pulse: false, glowOpacity: 0.5 });
+CanvasFX.ScreenBorder({ active: true, color: "#00ff00", edge: "glow", thickness: 50, pulse: false, glowOpacity: 0.5 });
 ```
 
 ### 6. Flash

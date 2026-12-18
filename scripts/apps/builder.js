@@ -100,9 +100,10 @@ const EFFECTS = {
     "ScreenBorder": [
         { name: "active", type: "checkbox", label: "Active", default: true },
         { name: "color", type: "color", label: "Color", default: "#ff0000" },
-        { name: "thickness", type: "number", label: "Thickness", default: 20 },
+        { name: "edge", type: "select", label: "Edge", options: ["glow", "hard"], default: "glow" },
+        { name: "thickness", type: "number", label: "Thickness (glow reach)", default: 20 },
         { name: "pulse", type: "checkbox", label: "Pulse", default: true },
-        { name: "glowOpacity", type: "number", label: "Glow Opacity (steady only)", default: 0.5 }
+        { name: "glowOpacity", type: "number", label: "Glow Opacity (hard edge: steady only)", default: 0.5 }
     ],
     "ScreenCover": [
         { name: "content", type: "text", label: "Image/Video URL", picker: "imagevideo", default: "" },
@@ -171,7 +172,7 @@ const EFFECT_DESCRIPTIONS = {
     Rain: "Spawns emoji or text particles raining across the screen.",
     RainImage: "Spawns an image raining across the screen.",
     SciFiLevelUp: "A centered 3D holographic HUD announcing a level-up, with particles erupting from the text (Three.js).",
-    ScreenBorder: "Toggles a colored border around the screen, pulsing or steady (e.g. a low health alert).",
+    ScreenBorder: "Toggles a colored glow (or a hard border) around the screen, pulsing or steady (e.g. a low health alert).",
     ScreenCover: "Displays a full-screen image or video.",
     ScreenShake: "Shakes the screen to simulate an impact.",
     Sequence: "A timed series of full-screen images and plain frames, each with its own sound.",

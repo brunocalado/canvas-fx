@@ -287,13 +287,36 @@
 }
 
 /* --- ANIMATIONS --- */
-#canvas-fx-border.active { display: block; animation: cfx-pulse-border 2s infinite; }
+#canvas-fx-border.active { display: block; }
+#canvas-fx-border.active.edge-hard { animation: cfx-pulse-border 2s infinite; }
 /* The colour lives only in the keyframes, so without the animation it has to be set here: same look as 0%. */
-#canvas-fx-border.active.steady {
+#canvas-fx-border.active.edge-hard.steady {
     animation: none;
     border-color: rgba(var(--cfx-border-rgb), calc(0.8 * var(--cfx-border-alpha, 1)));
     box-shadow: inset 0 0 20px rgba(var(--cfx-border-rgb), calc(var(--cfx-border-glow, 0.5) * var(--cfx-border-alpha, 1)));
 }
+/* Glow edge: no solid line, only layered inset shadows that fade from the screen edge.
+   --cfx-border-t is the reach of the glow, not a stroke width. The widest blur is capped so a
+   thick setting can't wash over the whole screen. A translucent colour scales the glow too. */
+#canvas-fx-border.edge-glow {
+    --cfx-edge-g: calc(var(--cfx-border-glow, 0.5) * var(--cfx-border-alpha, 1));
+    --cfx-edge-shadow:
+        inset 0 0 min(calc(var(--cfx-border-t, 20px) * 6), 18vmin) calc(var(--cfx-border-t, 20px) * 0.5) rgba(var(--cfx-border-rgb), calc(var(--cfx-edge-g) * 0.45)),
+        inset 0 0 calc(var(--cfx-border-t, 20px) * 2) 0 rgba(var(--cfx-border-rgb), calc(var(--cfx-edge-g) * 0.7)),
+        inset 0 0 calc(var(--cfx-border-t, 20px) * 0.5) 0 rgba(var(--cfx-border-rgb), var(--cfx-edge-g));
+    border-width: 0; border-color: transparent;
+}
+/* Steady: the shadows sit on the element itself. */
+#canvas-fx-border.edge-glow.steady { box-shadow: var(--cfx-edge-shadow); }
+/* Pulsing: the same shadows on a pseudo-element, and only its opacity is animated, so the blur is
+   rasterised once instead of being repainted over the whole screen on every frame. */
+#canvas-fx-border.edge-glow:not(.steady)::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: var(--cfx-edge-shadow);
+    will-change: opacity;
+    animation: cfx-glow-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes cfx-glow-pulse { from { opacity: 0.45; } to { opacity: 1; } }
 @keyframes cfx-pulse-border {
     0% { box-shadow: inset 0 0 20px rgba(var(--cfx-border-rgb), calc(0.5 * var(--cfx-border-alpha, 1))); border-color: rgba(var(--cfx-border-rgb), calc(0.8 * var(--cfx-border-alpha, 1))); }
     50% { box-shadow: inset 0 0 50px rgba(var(--cfx-border-rgb), calc(0.8 * var(--cfx-border-alpha, 1))); border-color: rgba(var(--cfx-border-rgb), calc(1 * var(--cfx-border-alpha, 1))); }
