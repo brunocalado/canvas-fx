@@ -65,7 +65,7 @@ class CanvasFXManager {
         this.globalRotation = 0; 
         
         // Interval Handles
-        this.slideshowInterval = null;
+        this.slideshowTimeout = null;
         this.countdownInterval = null;
         this.countdownTimeout = null;
 
@@ -272,7 +272,7 @@ class CanvasFXManager {
         // Clear() may have run while it was loading
         if (!this.#sounds.has(sound)) return;
         if (sound.failed) return this.#sounds.delete(sound);
-        sound.play({ volume: volume || 0.8 });
+        sound.play({ volume: volume ?? 0.8 });
     }
 
     #trackSound(sound) {
@@ -308,10 +308,8 @@ class CanvasFXManager {
         this.running = false;
         
         if (this.shakeInterval) clearInterval(this.shakeInterval);
-        if (this.slideshowInterval) {
-            clearInterval(this.slideshowInterval);
-            this.slideshowInterval = null;
-        }
+        clearTimeout(this.slideshowTimeout);
+        this.slideshowTimeout = null;
         if (this.countdownInterval) {
             clearInterval(this.countdownInterval);
             this.countdownInterval = null;
@@ -369,10 +367,10 @@ class CanvasFXManager {
         if (!this.slideshowLayer) return;
         const images = data.images;
         if (!images || images.length === 0) return;
-        if (this.slideshowInterval) clearInterval(this.slideshowInterval);
+        clearTimeout(this.slideshowTimeout);
 
         const interval = (data.interval || 3) * 1000;
-        const fadeTime = data.fade || 1000;
+        const fadeTime = data.fade ?? 1000;
         
         this.slideshowLayer.innerHTML = "";
         this.slideshowLayer.style.display = "block";
@@ -392,57 +390,34 @@ class CanvasFXManager {
         this.slideshowLayer.appendChild(img1);
         this.slideshowLayer.appendChild(img2);
         
-        let currentIndex = 0;
-        let activeBuffer = 1; // 1 or 2
-        
-        img1.src = images[0];
-        
-        if (images.length === 1) {
-             // A single image stays for one interval, then the slideshow ends.
-             this.slideshowInterval = setTimeout(() => {
-                 this.#endSlideshow();
-             }, interval);
-             return; 
-        }
-        
-        const nextSlide = () => {
-            if (currentIndex >= images.length - 1) {
-                // We just finished showing the last slide.
-                // Wait one more interval so the last slide can be seen, then clear.
-                clearInterval(this.slideshowInterval);
-                this.slideshowInterval = setTimeout(() => {
-                    this.#endSlideshow();
-                }, interval);
-                return;
-            }
-
-            currentIndex++;
-            const nextImage = images[currentIndex];
-            
-            if (activeBuffer === 1) {
-                img2.src = nextImage;
-                img2.classList.add("active");
-                img2.classList.remove("next");
-                img1.classList.remove("active");
-                img1.classList.add("next");
-                activeBuffer = 2;
-            } else {
-                img1.src = nextImage;
-                img1.classList.add("active");
-                img1.classList.remove("next");
-                img2.classList.remove("active");
-                img2.classList.add("next");
-                activeBuffer = 1;
-            }
+        // Each picture is on screen for one interval counted from when it appears, so a slow one
+        // delays the next instead of losing its own time.
+        let index = 0;
+        let [current, next] = [img1, img2];
+        const hold = () => {
+            this.slideshowTimeout = setTimeout(() => {
+                if (++index >= images.length) return this.#endSlideshow();
+                next.src = images[index];
+                // Swap only once decoded, or a hard cut (fade: 0) shows black first. A broken image
+                // is swapped in too.
+                next.decode().catch(() => {}).then(() => {
+                    // Clear() or a newer Slideshow emptied the layer while this was loading
+                    if (!next.isConnected) return;
+                    next.classList.replace("next", "active");
+                    current.classList.replace("active", "next");
+                    [current, next] = [next, current];
+                    hold();
+                });
+            }, interval);
         };
-
-        this.slideshowInterval = setInterval(nextSlide, interval);
+        img1.src = images[0];
+        img1.decode().catch(() => {}).then(() => { if (img1.isConnected) hold(); });
     }
 
-    /** Stops the slideshow's timers and hides its layer, leaving every other effect running. */
+    /** Stops the slideshow's timer and hides its layer, leaving every other effect running. */
     #endSlideshow() {
-        clearInterval(this.slideshowInterval); // also clears a setTimeout handle: one id pool per window
-        this.slideshowInterval = null;
+        clearTimeout(this.slideshowTimeout);
+        this.slideshowTimeout = null;
         this.slideshowLayer.innerHTML = "";
         this.slideshowLayer.style.display = "none";
     }
@@ -791,7 +766,7 @@ class CanvasFXManager {
         const duration = data.duration || 1000;
         const color = data.color || "white";
         const iterations = data.iterations || 1;
-        const interval = data.interval || 100;
+        const interval = data.interval ?? 100;
         const run = ++this.#flashRun;
 
         const performFlash = async () => {

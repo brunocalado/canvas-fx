@@ -4,9 +4,11 @@
 - [Added] ScreenBorder `edge` option: `"glow"` is a soft glow fading in from the screen edge with no solid line, `"hard"` keeps the previous solid border. A pulsing glow now animates only its opacity instead of repainting a blur on every frame.
 - [Changed] The Builder's Reset also clears the effects on screen.
 - [Changed] ScreenBorder defaults to `edge: "glow"`, so existing calls lose the solid line; pass `edge: "hard"` for the old look. `thickness` is the glow's reach in that mode.
+- [Changed] `volume: 0` mutes an effect's sound, Flash `interval: 0` leaves no gap between flashes, and Slideshow `fade: 0` cuts straight to the next image. Before, 0 gave the default.
 - [Fixed] Builder: a number field left blank uses the effect's default. Before, a Text with a blank duration never left the screen of whoever played it.
 - [Fixed] `Clear()` also stops the sounds of effects, including those of a Sequence that has already ended.
 - [Fixed] A client that hasn't been clicked yet skips an effect's sound. Before, all the sounds it had missed played at once on the first click.
+- [Fixed] Slideshow waits for an image to load before showing it, and every image stays for `interval` seconds counted from when it appears. Before, the last one stayed twice as long.
 
 # 1.1.2
 

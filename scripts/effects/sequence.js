@@ -37,7 +37,7 @@ export function normalizeSequence(steps, { background, fit } = {}) {
             fadeOut *= scale;
         }
         const path = v => (typeof v === "string" && v.length > 0 ? v : null);
-        // ?? rather than playSound()'s ||, so volume: 0 mutes a step
+        // ?? rather than ||, so volume: 0 mutes a step
         const volume = Math.clamp(Number(step.volume ?? 0.8), 0, 1);
         out.push({
             duration, fadeIn, fadeOut,
