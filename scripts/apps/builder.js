@@ -101,7 +101,7 @@ const EFFECTS = {
         { name: "active", type: "checkbox", label: "Active", default: true },
         { name: "color", type: "color", label: "Color", default: "#ff0000" },
         { name: "edge", type: "select", label: "Edge", options: ["glow", "hard"], default: "glow" },
-        { name: "thickness", type: "number", label: "Thickness (glow reach)", default: 20 },
+        { name: "thickness", type: "number", label: "Thickness / Glow Reach", default: 20 },
         { name: "pulse", type: "checkbox", label: "Pulse", default: true },
         { name: "glowOpacity", type: "number", label: "Glow Opacity (hard edge: steady only)", default: 0.5 }
     ],
