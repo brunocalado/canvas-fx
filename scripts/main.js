@@ -49,6 +49,8 @@ class CanvasFXManager {
     #flashRun = 0;
     // Stop functions of animated filter kinds, called before their element is removed.
     #filterStops = new Map();
+    // Sounds started by effects and still loading or playing, so Clear() can stop them.
+    #sounds = new Set();
 
     constructor() {
         // DOM layers, one field per LAYERS entry
@@ -260,8 +262,22 @@ class CanvasFXManager {
         }
     }
 
-    playSound(src, options = {}) {
-        foundry.audio.AudioHelper.play({ src: src, volume: options.volume || 0.8, autoplay: true }, false);
+    async playSound(src, { volume } = {}) {
+        // Sound#load waits for the first click on a locked client, so everything queued until then
+        // would play at once, long after its effect. Dropped instead, as Sequence does.
+        if (game.audio.locked) return;
+        const sound = game.audio.create({ src, context: game.audio.interface, singleton: false });
+        this.#trackSound(sound);
+        await sound.load();
+        // Clear() may have run while it was loading
+        if (!this.#sounds.has(sound)) return;
+        if (sound.failed) return this.#sounds.delete(sound);
+        sound.play({ volume: volume || 0.8 });
+    }
+
+    #trackSound(sound) {
+        this.#sounds.add(sound);
+        sound.addEventListener("stop", () => this.#sounds.delete(sound), { once: true });
     }
 
     /**
@@ -318,6 +334,8 @@ class CanvasFXManager {
         }
         this.sequenceEffect?.dispose();
         this.sequenceEffect = null;
+        for (const sound of this.#sounds) if (sound.playing) sound.stop();
+        this.#sounds.clear();
 
         // Empty and hide every layer. The particle layer is emptied but never hidden,
         // since nothing shows it again.
@@ -473,6 +491,7 @@ class CanvasFXManager {
             console.error("CanvasFX | Sequence failed:", err);
             effect.dispose();
         } finally {
+            for (const sound of effect.playingSounds) this.#trackSound(sound);
             // A newer run or Clear() may already own the layer by the time we finish
             if (this.sequenceEffect === effect) this.sequenceEffect = null;
         }

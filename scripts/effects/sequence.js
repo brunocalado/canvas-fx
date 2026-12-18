@@ -185,6 +185,9 @@ export class SequenceEffect {
         this.#raf = requestAnimationFrame(this.#frame);
     };
 
+    /** Sounds still playing. After a natural end the manager takes them over, so Clear() can stop them. */
+    get playingSounds() { return this.#sounds.filter(sound => sound?.playing); }
+
     /** Ends the run without stopping its sounds, so a natural end lets the last sting ring out. */
     #finish() {
         if (!this.#done) {

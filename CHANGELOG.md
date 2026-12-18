@@ -5,6 +5,8 @@
 - [Changed] The Builder's Reset also clears the effects on screen.
 - [Changed] ScreenBorder defaults to `edge: "glow"`, so existing calls lose the solid line; pass `edge: "hard"` for the old look. `thickness` is the glow's reach in that mode.
 - [Fixed] Builder: a number field left blank uses the effect's default. Before, a Text with a blank duration never left the screen of whoever played it.
+- [Fixed] `Clear()` also stops the sounds of effects, including those of a Sequence that has already ended.
+- [Fixed] A client that hasn't been clicked yet skips an effect's sound. Before, all the sounds it had missed played at once on the first click.
 
 # 1.1.2
 
