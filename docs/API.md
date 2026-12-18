@@ -16,7 +16,7 @@ The module exposes a global object `CanvasFX`. Use these commands inside any **S
 ### Common Options
 These options are available for **all** effects (unless stated otherwise).
 
-- `users` (Array of Strings): List of user names who should see the effect. If omitted, everyone sees it. Example: `users: ["Gamemaster", "Player1"]`.
+- `users` (Array of Strings): List of user names who should see the effect. If omitted or empty, everyone sees it. Example: `users: ["Gamemaster", "Player1"]`.
 - `audio` (String): Path to an audio file to play in sync with the effect. Not played by ScreenBorder; Countdown plays it on every tick instead.
 - `volume` (Number): Audio volume (0.0 to 1.0). Default: `0.8`. `0` is treated as unset and also plays at `0.8`. Countdown's ticks always play at `0.8`.
 
@@ -161,6 +161,8 @@ A sudden bright flash of light (e.g., Lightning, Explosion).
 - `iterations` (Number): Number of times to flash. Default: `1`.
 - `interval` (Number): Time between flashes in milliseconds. Default: `100`.
 
+For `duration`, `iterations` and `interval`, `0` is treated as unset and gives the default.
+
 ```javascript
 // Simple
 CanvasFX.Flash();
@@ -218,7 +220,7 @@ Displays a full-screen image or video.
 
 **Options:**
 - `duration` (Number): Duration in seconds. Default: `5`. `0` keeps it on screen until `CanvasFX.Clear()`.
-- `opacity` (Number): Opacity (0.0 to 1.0). Default: `1.0`.
+- `opacity` (Number): Opacity of the image or video (0.0 to 1.0) over the cover's black background, so a lower value darkens it and does not show the scene behind. Default: `1.0`.
 - `videoVolume` (Number): Volume of the video's own soundtrack (0.0 to 1.0), scaled by the
   player's Interface volume. Default: `0.8`. `0` keeps the video silent. Ignored for images.
   Plays alongside `audio` if both are given.
@@ -362,7 +364,7 @@ Blurs the screen.
 **Syntax:** `CanvasFX.Blur(options)`
 
 **Options:**
-- `intensity` (Number): Blur radius in pixels. Default: `5`.
+- `intensity` (Number): Blur radius in pixels. Default: `5`. `0` is treated as unset and also gives `5`.
 - `duration` (Number): Auto-remove after seconds. Default: `0`.
 - `active` (Boolean): `false` removes this filter. Default: `true`.
 
@@ -383,7 +385,7 @@ Darkens the edges of the screen.
 
 **Options:**
 - `intensity` (Number): Darkness strength (0.0 to 1.0). Default: `0.8`.
-- `color` (String): Color of the vignette, any CSS color. A translucent one scales `intensity` by its alpha; an invalid one uses the default. Default: `"black"`.
+- `color` (String): Color of the vignette, any sRGB CSS color (a name, hex, `rgb()`, `hsl()`). A translucent one scales `intensity` by its alpha; an invalid one, or one in another color space such as `oklch()`, uses the default. Default: `"black"`.
 - `duration` (Number): Auto-remove after seconds. Default: `0`.
 - `active` (Boolean): `false` removes this filter. Default: `true`.
 
@@ -488,7 +490,7 @@ Displays a large number that counts from a start value to an end value.
 - `start` (Number): Number to start at. Default: `10`. Clamped to 0–1000.
 - `end` (Number): Number to end at. Default: `0`. Clamped to 0–1000.
 - `color` (String): Color of the text. Default: `"white"`.
-- `audio` (String): Path to a tick sound effect played on every change. Default: none (silent).
+- `audio` (String): Path to a tick sound effect played on every number, the first one included. Default: none (silent).
 
 It counts down when `start` is higher than `end`, and up when `start` is lower; one step per second.
 
